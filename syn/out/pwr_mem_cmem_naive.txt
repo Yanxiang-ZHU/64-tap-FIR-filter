@@ -1,0 +1,10 @@
+WARNING: cells without a liberty entry: ['Yosys']
+nets in netlist        : 3520
+nets seen in VCD       : 1566
+window                 : 691.0 ns  (553 cycles at 1.25 ns)
+sum C_load             : 13.1 pF total
+switched C per cycle   : 0.14 pF
+switched C * N01       : 78.1 pF-events
+V_dd                   : 1.10 V
+P_dyn (estimate)       : 0.14 mW
+energy per group       : 0.2 pJ

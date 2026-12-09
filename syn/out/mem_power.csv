@@ -1,0 +1,8 @@
+variant,gl_result,sw_c_per_op_pF,p_800mhz_mW,workload
+win_banked,RESULT: PASS,1.811,1.753,200 samples x 8 group reads
+win_naive,RESULT: PASS,1.860,1.800,200 samples x 8 group reads
+cmem_banked,RESULT: PASS,1.098,1.063,64 preload writes + read groups
+cmem_naive,RESULT: PASS,1.130,1.094,64 preload writes + read groups
+sync,RESULT: PASS,0.042,0.041,streaming, random stalls, real clocks
+win_r,RESULT: PASS,1.556,1.506,200 samples x 8 group reads
+cmem_r,RESULT: PASS,1.214,1.175,64 preload writes + read groups

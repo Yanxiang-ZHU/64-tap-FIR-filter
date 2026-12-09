@@ -1,0 +1,4 @@
+Warning: Replacing memory \pr with list of registers. See report4/rtl/fir_alu_32mac.v:94
+Warning: Replacing memory \pm with list of registers. See report4/rtl/fir_alu_32mac.v:61
+Warning: Replacing memory \xh with list of registers. See rtl/alt3/fir_win_r.v:52
+Warning: Replacing memory \mem with list of registers. See rtl/fir_sync.v:90

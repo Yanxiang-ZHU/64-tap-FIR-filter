@@ -1,0 +1,21 @@
+T1 directed zero
+T2 directed saturation (x = c = -1.0 -> y = 32767)
+T3 directed rounding corners
+T4 reset mid-stream
+T5 coefficient re-preload while drained
+T6 continuous random stream, NS=2000
+T7 NRMSE stream, NS=2000, dumping CSVs
+
+=========== tb_fir_core32 summary ===========
+ phase offset 0 (0.1ns units), seed 1832876897
+ outputs checked 4151, model in-flight 0
+ accept gaps of 2 cycles : 1960
+ accept gaps > 2 (stalls): 0 (max gap 0 cycles)
+ starved accept slots    : 0 (input waiting, post warm-up)
+ input backpressure      : 0
+ T6 outputs in window    : 2000
+ steady output rate      : 100.0 MS/s
+ throughput: 100 MS/s sustained, no stalls observed
+ RESULT: PASS
+=============================================
+report4/tb/tb_fir_core32.v:407: $finish called at 45201000 (1ps)

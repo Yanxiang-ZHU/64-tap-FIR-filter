@@ -1,0 +1,45 @@
+
+9. Printing statistics.
+
+=== fir_alu ===
+
+   Number of wires:              14037
+   Number of wire bits:          14800
+   Number of public wires:          27
+   Number of public wire bits:     759
+   Number of ports:                  9
+   Number of port bits:            309
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:              14233
+     AND2_X1                       741
+     AND3_X1                       399
+     AND4_X1                        96
+     AOI211_X1                      28
+     AOI21_X1                     1303
+     AOI221_X1                       2
+     AOI22_X1                      264
+     DFFR_X1                       243
+     INV_X1                        799
+     MUX2_X1                         2
+     NAND2_X1                     2243
+     NAND3_X1                      369
+     NAND4_X1                       46
+     NOR2_X1                      1840
+     NOR3_X1                       229
+     NOR4_X1                        16
+     OAI211_X1                      24
+     OAI21_X1                     1080
+     OAI221_X1                      16
+     OAI22_X1                       30
+     OAI33_X1                        1
+     OR2_X1                        377
+     OR3_X1                        333
+     OR4_X1                         11
+     XNOR2_X1                     2135
+     XOR2_X1                      1606
+
+   Chip area for module '\fir_alu': 17029.320000
+     of which used for sequential elements: 1292.760000 (7.59%)
+

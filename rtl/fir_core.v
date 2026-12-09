@@ -1,93 +1,40 @@
-//=============================================================================
-// fir_core.v -- 64-tap FIR filter core, top level
-//
-//   CSEE W4823 Advanced Logic Design -- 64-tap FIR filter project
-//   Deliverable for Project Report #4 (full core).
-//
-//   Integrates
-//       fir_sync  : dual-clock FIFO, 16b x 8          (clk1 -> clk2)
-//       fir_win   : rotating sample window, 8 x 8 x 16
-//       fir_cmem  : coefficient memory,     8 x 8 x 16
-//       fir_alu   : 8-MAC pipelined datapath, Q2.18 products, Q7.9 output
-//
-//   Specification
-//       clk1       100 MHz, one 16-bit Q1.15 sample per clock (100 MS/s)
-//       clk2       8 x clk1 = 800 MHz, phase-unsynchronised with clk1.
-//                  The 8 compute cycles exactly fill one 10 ns input
-//                  period, so there is no rate margin.  That is only
-//                  safe because the one-word prefetch stage below removes
-//                  the synchroniser latency from the critical path: the
-//                  next sample is already parked in `hold` when group 0
-//                  starts, so a bursty input never costs a slot.
-//       latency    ~K+4 clk2 cycles, unconstrained by the specification
-//       throughput 100 MS/s, one output per K clk2 cycles
-//
-//   Control
-//       A K-state cycle counter sequences the tap groups.  The next sample is
-//       accepted on group 0 (state 0); if the FIFO is empty at that moment the
-//       counter stalls in state 0 and the whole datapath simply waits, so the
-//       core is fully elastic with respect to clk1.
-//
-//         state 0        : we = 1, start = 1, gidx = 0
-//         states 1..K-1  : gidx = state, last at K-1
-//
-//       Because fir_alu is two-stage pipelined, group j's products are formed
-//       in cycle j and consumed in cycle j+1.  Group K-1 is therefore consumed
-//       exactly on state 0 of the following output, and y_valid rises there.
-//
-//   Coefficient preload
-//       caddr is the natural coefficient index 0..63, cin the Q1.15 word, and
-//       cload the write strobe; one word per clk2.  fir_cmem transposes the
-//       address internally, so no software-side reordering is needed.
-//=============================================================================
-
+// This module connects the FIFO, sample window, coefficient memory, and arithmetic unit
+// to build the 64-tap FIR filter. It schedules one group of taps per clock cycle.
 module fir_core #(
-    parameter integer P    = 8,     // parallel MACs  / banks
-    parameter integer K    = 8,     // clk2 cycles per output sample
-    parameter integer PW   = 20,    // product width, Q2.(PW-2)
-    parameter integer ACCW = 32,    // accumulator width
-    parameter integer FAW  = 3      // FIFO address width (8 entries)
+    parameter integer P    = 8,
+    parameter integer K    = 8,
+    parameter integer PW   = 20,
+    parameter integer ACCW = 32,
+    parameter integer FAW  = 3
 )(
     input  wire               rstn,
-    input  wire               clk1,             // 100 MHz input domain
-    input  wire               clk2,             // 9 x clk1 core domain
-    input  wire signed [15:0] din,              // Q1.15 input sample
-    input  wire               din_valid,        // sample valid this clk1
-    input  wire signed [15:0] cin,              // coefficient write data
-    input  wire [5:0]         caddr,            // coefficient index
-    input  wire               cload,            // coefficient write strobe
-    output wire signed [15:0] dout,             // Q7.9 output sample
-    output wire               dout_valid        // output valid this clk2
+    input  wire               clk1,
+    input  wire               clk2,
+    input  wire signed [15:0] din,
+    input  wire               din_valid,
+    input  wire signed [15:0] cin,
+    input  wire [5:0]         caddr,
+    input  wire               cload,
+    output wire signed [15:0] dout,
+    output wire               dout_valid
 );
-
-    //-------------------------------------------------------------------------
-    // 0. schedule nets (declared first: the FIFO pop depends on them)
-    //-------------------------------------------------------------------------
-    reg  [2:0] gcnt;                        // tap-group index, 0 .. K-1
-    wire       smp_accept;                  // a new sample enters the window
-    wire       advance;                     // the cycle counter moves on
+    reg  [2:0] gcnt;
+    wire       smp_accept;
+    wire       advance;
     wire       alu_start;
     wire       alu_last;
-
-    // one-word prefetch stage: hides the FIFO's pointer-synchroniser latency
     reg  signed [15:0] hold;
     reg                hold_v;
-    wire               hold_pop;            // take the next word out of the FIFO
-
-    localparam [2:0] KLAST = K[2:0] - 3'd1;  // index of the final group
-
+    wire               hold_pop;
+    localparam [2:0] KLAST = K[2:0] - 3'd1;
     wire signed [P*16-1:0] xg;
     wire signed [P*16-1:0] cg;
-    wire signed [ACCW-1:0] acc_dbg;   // running accumulator, unconnected
-
-    //-------------------------------------------------------------------------
-    // 1. clock domain crossing
-    //-------------------------------------------------------------------------
+    wire signed [ACCW-1:0] acc_dbg;
     wire signed [15:0] sx_dout;
     wire               sx_empty;
-    wire               sx_full;      // not consumed: the core is rate-matched
-
-    fir_sync #(.DW(16), .AW(FAW)) u_sync (
+    wire               sx_full;
+    fir_sync #(.DW(16),
+        .AW(FAW)) u_sync (
         .rstn  (rstn),
         .clk_w (clk1),
         .clk_r (clk2),
@@ -98,14 +45,9 @@ module fir_core #(
         .empty (sx_empty),
         .full  (sx_full)
     );
-
-    //-------------------------------------------------------------------------
-    // 2. schedule
-    //-------------------------------------------------------------------------
     assign smp_accept = (gcnt == 3'd0) && hold_v;
     assign advance    = (gcnt != 3'd0) || smp_accept;
     assign hold_pop   = !hold_v && !sx_empty;
-
     always @(posedge clk2 or negedge rstn) begin
         if (!rstn) begin
             hold   <= 16'sd0;
@@ -118,7 +60,6 @@ module fir_core #(
             if (smp_accept && !hold_pop) hold_v <= 1'b0;
         end
     end
-
     always @(posedge clk2 or negedge rstn) begin
         if (!rstn) begin
             gcnt <= 3'd0;
@@ -128,14 +69,10 @@ module fir_core #(
             gcnt <= (gcnt == KLAST) ? 3'd0 : gcnt + 3'd1;
         end
     end
-
     assign alu_start = smp_accept;
     assign alu_last  = advance && (gcnt == KLAST);
-
-    //-------------------------------------------------------------------------
-    // 3. sample window and coefficient memory
-    //-------------------------------------------------------------------------
-    fir_win #(.P(P), .K(K)) u_win (
+    fir_win #(.P(P),
+        .K(K)) u_win (
         .clk  (clk2),
         .rstn (rstn),
         .we   (smp_accept),
@@ -143,8 +80,8 @@ module fir_core #(
         .gidx (gcnt),
         .xg   (xg)
     );
-
-    fir_cmem #(.P(P), .K(K)) u_cmem (
+    fir_cmem #(.P(P),
+        .K(K)) u_cmem (
         .clk   (clk2),
         .we    (cload),
         .waddr (caddr),
@@ -152,11 +89,9 @@ module fir_core #(
         .gidx  (gcnt),
         .cg    (cg)
     );
-
-    //-------------------------------------------------------------------------
-    // 4. datapath
-    //-------------------------------------------------------------------------
-    fir_alu #(.P(P), .PW(PW), .ACCW(ACCW)) u_alu (
+    fir_alu #(.P(P),
+        .PW(PW),
+        .ACCW(ACCW)) u_alu (
         .clk     (clk2),
         .rstn    (rstn),
         .start   (alu_start),
@@ -167,5 +102,4 @@ module fir_core #(
         .y       (dout),
         .y_valid (dout_valid)
     );
-
 endmodule

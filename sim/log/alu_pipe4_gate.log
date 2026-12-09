@@ -1,0 +1,9 @@
+
+========= fir_alu unit check  (LAT=4) =========
+ P=8 K=8 PW=20 (Q2.18) ACCW=32  LAT=4 LAT_ACC=2
+ stimulus    : full-scale white noise
+ groups      : 512
+ outputs     : 64 seen, 64 expected
+ RESULT: PASS
+=========================================
+tb/tb_fir_alu_pipe.v:263: $finish called at 5236000 (1ps)

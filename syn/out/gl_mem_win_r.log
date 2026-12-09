@@ -1,0 +1,7 @@
+VCD info: dumpfile sim/tb_fir_win_r.vcd opened for output.
+
+=========== fir_win_r unit check ===========
+ samples pushed 200, group reads checked 1600 (1 cycle late)
+ RESULT: PASS
+============================================
+tb/tb_fir_win_r.v:116: $finish called at 32030000 (1ps)

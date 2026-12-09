@@ -1,0 +1,28 @@
+Startpoint: _27316_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _27314_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _27316_/CK (DFFR_X1)
+   0.096    0.096 v _27316_/Q (DFFR_X1)
+   0.000    0.096 v _27314_/D (DFFR_X1)
+            0.096   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.050    0.050   clock uncertainty
+   0.000    0.050   clock reconvergence pessimism
+            0.050 ^ _27314_/CK (DFFR_X1)
+   0.003    0.053   library hold time
+            0.053   data required time
+-----------------------------------------------------------
+            0.053   data required time
+           -0.096   data arrival time
+-----------------------------------------------------------
+            0.044   slack (MET)
+
+

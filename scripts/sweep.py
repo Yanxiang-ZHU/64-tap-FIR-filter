@@ -55,11 +55,11 @@ if __name__ == "__main__":
     for pw in (16, 20, 24, 32):
         r = run(pw=pw)
         bad += 0 if r["passed"] else 1
-        rows.append("%4d   %-9s %10.4f  %10.4f  %12.2f" % (
-            pw, "Q2.%d" % (pw - 2), r["avg"], r["wc"], r["err"] * 512))
+        rows.append("%4d   %-9s %10.4f  %12.2f" % (
+            pw, "Q2.%d" % (pw - 2), r["avg"], r["err"] * 512))
     text.append(table("Table A -- product word length (phase 0.31 ns, 10000 samples)",
                       rows,
-                      "  PW   format     NRMSE avg%   NRMSE wc%   max err [LSB]"))
+                      "  PW   format     NRMSE [%]   peak err [LSB]"))
 
     # --- phase sweep --------------------------------------------------------
     rows, bad = [], bad

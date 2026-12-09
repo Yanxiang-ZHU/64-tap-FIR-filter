@@ -1,0 +1,2 @@
+pipe2  area=16385.600000 um2  cells=13810  dffs=211  ws@1.25=-1.24  closes@2.490ns (401.6 MHz)  verify ws=-0.00
+pipe3  area=16875.838000 um2  cells=13940  dffs=236  ws@1.25=-0.79  closes@2.040ns (490.2 MHz)  verify ws=-0.00

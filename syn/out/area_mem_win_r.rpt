@@ -1,0 +1,59 @@
+
+8. Printing statistics.
+
+=== fir_win_r ===
+
+   Number of wires:               3136
+   Number of wire bits:           4367
+   Number of public wires:          71
+   Number of public wire bits:    1302
+   Number of ports:                  6
+   Number of port bits:            150
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               3193
+     AND2_X1                         5
+     AND2_X2                         1
+     AND2_X4                         2
+     AND3_X1                        14
+     AND3_X4                         1
+     AND4_X1                        20
+     AOI21_X1                        2
+     AOI221_X1                      13
+     AOI222_X1                     186
+     AOI222_X2                      25
+     AOI22_X1                      173
+     BUF_X1                         53
+     BUF_X16                         2
+     BUF_X2                         45
+     BUF_X32                         3
+     BUF_X4                         10
+     BUF_X8                          4
+     CLKBUF_X1                       3
+     CLKBUF_X2                       3
+     DFFR_X1                      1152
+     INV_X1                         45
+     INV_X16                         1
+     INV_X4                          1
+     INV_X8                          1
+     MUX2_X1                      1133
+     NAND2_X1                       46
+     NAND3_X1                      110
+     NAND4_X1                       65
+     NOR2_X4                         1
+     NOR3_X1                         2
+     NOR3_X2                         2
+     NOR3_X4                         2
+     NOR4_X1                         4
+     OAI21_X1                       22
+     OAI221_X1                       4
+     OAI222_X1                       2
+     OAI22_X1                       23
+     OR3_X1                          8
+     OR3_X2                          3
+     OR4_X2                          1
+
+   Chip area for module '\fir_win_r': 9601.004000
+     of which used for sequential elements: 6128.640000 (63.83%)
+

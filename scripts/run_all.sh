@@ -25,7 +25,8 @@ run() {                     # run <name> <top> <sources> [plusargs...]
     if ! iverilog -g2012 -o "sim/${name}.vvp" -s "$top" $src > "$log" 2>&1; then
         echo "  BUILD FAIL  $name"; FAIL=$((FAIL+1)); return
     fi
-    if ./"sim/${name}.vvp" "$@" >> "$log" 2>&1 && grep -q "RESULT: PASS" "$log"; then
+    if ./"sim/${name}.vvp" "$@" >> "$log" 2>&1 && \
+       grep -qE "RESULT: PASS|^SUCCESS$" "$log"; then
         echo "  PASS        $name"; PASS=$((PASS+1))
     else
         echo "  FAIL        $name   (see $log)"; FAIL=$((FAIL+1))
@@ -49,6 +50,36 @@ run tb_fir_alu  tb_fir_alu  "rtl/fir_alu.v tb/tb_fir_alu.v"
 run tb_fir_cmem tb_fir_cmem "rtl/fir_cmem.v tb/tb_fir_cmem.v"
 run tb_fir_win  tb_fir_win  "rtl/fir_win.v tb/tb_fir_win.v"
 run tb_fir_sync tb_fir_sync "rtl/fir_sync.v tb/tb_fir_sync.v"
+
+echo
+echo "=== 2b. ALU pipeline variants (Report #2) ==================="
+# The same latency-agnostic bench drives every pipeline depth.  -P and -D must
+# come before the source list on the iverilog command line.
+vrun() {                    # vrun <name> <opts> <rtl sources> [plusargs...]
+    local name="$1" opts="$2" src="$3"; shift 3
+    local log="sim/log/${name}.log"
+    if ! iverilog -g2012 $opts -o "sim/${name}.vvp" -s tb_fir_alu_pipe \
+            $src tb/tb_fir_alu_pipe.v > "$log" 2>&1; then
+        echo "  BUILD FAIL  $name"; FAIL=$((FAIL+1)); return
+    fi
+    if ./"sim/${name}.vvp" "$@" >> "$log" 2>&1 && \
+       grep -q "RESULT: PASS" "$log"; then
+        echo "  PASS        $name"; PASS=$((PASS+1))
+    else
+        echo "  FAIL        $name   (see $log)"; FAIL=$((FAIL+1))
+    fi
+}
+
+vrun alu_pipe2_rtl  "-Ptb_fir_alu_pipe.LAT=2" "rtl/fir_alu.v"
+vrun alu_pipe3_rtl  "-Ptb_fir_alu_pipe.LAT=3 -DUSE_PIPE3" "rtl/alt/fir_alu_pipe3.v"
+vrun alu_pipe4_rtl  "-Ptb_fir_alu_pipe.LAT=4 -Ptb_fir_alu_pipe.LAT_ACC=2 -DUSE_PIPE4" "rtl/alt/fir_alu_pipe4.v"
+
+if [ -f syn/out/gate_pipe2.v ] && [ -f syn/lib/cells_sim.v ]; then
+    vrun alu_pipe2_gate "-Ptb_fir_alu_pipe.LAT=2 -DGATE" "syn/out/gate_pipe2.v syn/lib/cells_sim.v"
+    vrun alu_pipe4_gate "-Ptb_fir_alu_pipe.LAT=4 -Ptb_fir_alu_pipe.LAT_ACC=2 -DGATE -DUSE_PIPE4" "syn/out/gate_pipe4.v syn/lib/cells_sim.v"
+else
+    echo "  SKIP        gate-level (run bash syn/ppa_run.sh first)"
+fi
 
 echo
 echo "=== 3. reference model (Report #1) =========================="

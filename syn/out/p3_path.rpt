@@ -1,0 +1,57 @@
+Startpoint: _27430_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _27632_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _27430_/CK (DFFR_X1)
+   0.106    0.106 ^ _27430_/Q (DFFR_X1)
+   0.025    0.131 v _13768_/ZN (NAND2_X1)
+   0.049    0.180 ^ _13778_/ZN (OAI21_X1)
+   0.030    0.210 v _13784_/ZN (AOI21_X1)
+   0.054    0.264 ^ _13794_/ZN (AOI211_X1)
+   0.025    0.290 v _13800_/ZN (OAI21_X1)
+   0.040    0.330 v _13805_/ZN (AND2_X1)
+   0.056    0.386 ^ _13813_/ZN (OAI21_X1)
+   0.035    0.421 v _13823_/ZN (OAI211_X1)
+   0.030    0.451 ^ _13838_/ZN (NAND3_X1)
+   0.028    0.479 v _13840_/ZN (NAND3_X1)
+   0.031    0.510 ^ _13856_/ZN (AOI21_X1)
+   0.018    0.528 v _13857_/ZN (NOR2_X1)
+   0.059    0.587 ^ _13864_/ZN (OAI21_X1)
+   0.035    0.622 v _13871_/ZN (OAI211_X1)
+   0.033    0.655 ^ _13886_/ZN (AOI21_X1)
+   0.018    0.673 v _13887_/ZN (NOR2_X1)
+   0.057    0.730 ^ _13891_/ZN (OAI21_X1)
+   0.033    0.763 v _13901_/ZN (OAI211_X1)
+   0.045    0.808 v _13915_/ZN (AND3_X1)
+   0.122    0.929 ^ _13930_/ZN (NOR4_X1)
+   0.033    0.962 v _13936_/ZN (OAI21_X1)
+   0.044    1.006 v _13941_/ZN (AND3_X1)
+   0.137    1.144 ^ _27344_/ZN (NOR4_X1)
+   0.030    1.174 v _27346_/ZN (NAND2_X1)
+   0.126    1.300 ^ _27349_/ZN (AOI211_X1)
+   0.036    1.336 v _27354_/ZN (XNOR2_X1)
+   0.415    1.751 ^ _27358_/ZN (NOR4_X1)
+   0.030    1.781 v _27377_/ZN (OAI211_X1)
+   0.047    1.828 ^ _27379_/ZN (AOI21_X1)
+   0.000    1.828 ^ _27632_/D (DFFR_X1)
+            1.828   data arrival time
+
+   2.040    2.040   clock clk (rise edge)
+   0.000    2.040   clock network delay (ideal)
+  -0.050    1.990   clock uncertainty
+   0.000    1.990   clock reconvergence pessimism
+            1.990 ^ _27632_/CK (DFFR_X1)
+  -0.039    1.951   library setup time
+            1.951   data required time
+-----------------------------------------------------------
+            1.951   data required time
+           -1.828   data arrival time
+-----------------------------------------------------------
+            0.122   slack (MET)
+
+
