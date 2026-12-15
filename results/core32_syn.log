@@ -1,0 +1,32 @@
+=== yosys synthesis (32 multipliers, may take a few minutes)
+Warning: Replacing memory \xh with list of registers. See rtl/alt3/fir_win_r.v:52
+Warning: Replacing memory \mem with list of registers. See rtl/fir_sync.v:90
+   Number of wire bits:          70938
+   Number of cells:              66342
+   Chip area for module '\fir_core32': 93713.928000
+
+=== OpenSTA, clk1 = 10 ns, clk2 = 5 ns
+Startpoint: _126830_ (rising edge-triggered flip-flop clocked by clk1)
+Endpoint: _126768_ (rising edge-triggered flip-flop clocked by clk1)
+Path Group: clk1
+                              9.291   slack (MET)
+Startpoint: _126830_ (rising edge-triggered flip-flop clocked by clk1)
+Endpoint: _126769_ (rising edge-triggered flip-flop clocked by clk1)
+Path Group: clk1
+                              9.291   slack (MET)
+Startpoint: _126830_ (rising edge-triggered flip-flop clocked by clk1)
+Endpoint: _126770_ (rising edge-triggered flip-flop clocked by clk1)
+Path Group: clk1
+                              9.291   slack (MET)
+Startpoint: _126830_ (rising edge-triggered flip-flop clocked by clk1)
+Endpoint: _126771_ (rising edge-triggered flip-flop clocked by clk1)
+Path Group: clk1
+                              9.291   slack (MET)
+Startpoint: _126685_ (rising edge-triggered flip-flop clocked by clk2)
+Endpoint: _126704_ (rising edge-triggered flip-flop clocked by clk2)
+Path Group: clk2
+                             -2.162   slack (VIOLATED)
+Startpoint: _126685_ (rising edge-triggered flip-flop clocked by clk2)
+Endpoint: _126705_ (rising edge-triggered flip-flop clocked by clk2)
+Path Group: clk2
+                             -2.162   slack (VIOLATED)

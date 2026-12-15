@@ -1,2 +1,0 @@
-# tighten the multiplier so ABC does not trade area for delay on it
-set_driving_cell -lib_cell BUF_X1 [all_inputs]

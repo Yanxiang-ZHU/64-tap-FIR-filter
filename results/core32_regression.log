@@ -1,0 +1,29 @@
+tb_fir_core32  +NS=2000 +SEED=18467
+T1 zero in, zero coefs
+T2 saturation: x=c=-1 -> +32767, and the -32768 corner
+T3 rounding ties
+T4 reset mid-stream
+T5 coef re-preload
+T6 random stream, NS=2000
+T7 golden dump, NS=2000
+seed 1137637507  phase 0 (0.1 ns)  outputs 4151, in-flight 0
+gaps=2 1960  gaps>2 0 (max 0)  starved 0  backpressure 0
+steady rate 100.0 MS/s (2000 outputs)
+throughput: 100 MS/s sustained, no stalls
+RESULT: PASS
+tb/tb_fir_core32.v:372: $finish called at 45201000 (1ps)
+
+tb_fir_core32  +NS=1000 +SEED=3 +PHASE=13
+T1 zero in, zero coefs
+T2 saturation: x=c=-1 -> +32767, and the -32768 corner
+T3 rounding ties
+T4 reset mid-stream
+T5 coef re-preload
+T6 random stream, NS=1000
+T7 golden dump, NS=1000
+seed -762329677  phase 13 (0.1 ns)  outputs 2151, in-flight 0
+gaps=2 960  gaps>2 0 (max 0)  starved 0  backpressure 0
+steady rate 100.0 MS/s (1000 outputs)
+throughput: 100 MS/s sustained, no stalls
+RESULT: PASS
+tb/tb_fir_core32.v:372: $finish called at 25201000 (1ps)

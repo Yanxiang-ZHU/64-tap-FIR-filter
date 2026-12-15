@@ -1,0 +1,6 @@
+# simulation output
+sim/
+out/
+*.vvp
+*.vcd
+__pycache__/

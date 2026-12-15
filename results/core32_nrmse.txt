@@ -1,0 +1,9 @@
+samples            : 4000
+fixed-point check  : 4000/4000 bit exact (0 mismatches)
+golden range       : [-1.86743164, 1.45767593]
+rtl range          : [-1.86718750, 1.45703125]
+RMSE               : 0.000563597
+NRMSE (range)      : 0.016950 %
+max |error|        : 0.000976562  (~0.500 Q7.9 LSB)
+saturated outputs  : 0
+RESULT: PASS

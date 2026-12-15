@@ -1,38 +1,44 @@
-// This module connects the FIFO, sample window, coefficient memory, and arithmetic unit
-// to build the 64-tap FIR filter. It schedules one group of taps per clock cycle.
+/*
+ * fir_core.v
+ * The baseline P=8 core that Report 1 built. Same shape as fir_core32: FIFO,
+ * a hold register, then the P=8 window and coefficient memory feeding the
+ * two-stage fir_alu. gcnt walks the K groups of the current sample, and a new
+ * sample can only enter at gcnt==0.
+ */
+
 module fir_core #(
-    parameter integer P    = 8,
-    parameter integer K    = 8,
-    parameter integer PW   = 20,
+    parameter integer P = 8,
+    parameter integer K = 8,
+    parameter integer PW = 20,
     parameter integer ACCW = 32,
     parameter integer FAW  = 3
 )(
-    input  wire               rstn,
-    input  wire               clk1,
-    input  wire               clk2,
+    input  wire rstn,
+    input  wire clk1,
+    input  wire clk2,
     input  wire signed [15:0] din,
-    input  wire               din_valid,
+    input  wire din_valid,
     input  wire signed [15:0] cin,
-    input  wire [5:0]         caddr,
-    input  wire               cload,
+    input  wire [5:0] caddr,
+    input  wire cload,
     output wire signed [15:0] dout,
-    output wire               dout_valid
+    output wire dout_valid
 );
     reg  [2:0] gcnt;
-    wire       smp_accept;
-    wire       advance;
-    wire       alu_start;
-    wire       alu_last;
+    wire smp_accept;
+    wire advance;
+    wire alu_start;
+    wire alu_last;
     reg  signed [15:0] hold;
-    reg                hold_v;
-    wire               hold_pop;
+    reg hold_v;
+    wire hold_pop;
     localparam [2:0] KLAST = K[2:0] - 3'd1;
     wire signed [P*16-1:0] xg;
     wire signed [P*16-1:0] cg;
     wire signed [ACCW-1:0] acc_dbg;
     wire signed [15:0] sx_dout;
-    wire               sx_empty;
-    wire               sx_full;
+    wire sx_empty;
+    wire sx_full;
     fir_sync #(.DW(16),
         .AW(FAW)) u_sync (
         .rstn  (rstn),
@@ -45,6 +51,8 @@ module fir_core #(
         .empty (sx_empty),
         .full  (sx_full)
     );
+    // hold is the prefetch: pull a sample whenever it is empty so the window
+    // never waits on the FIFO
     assign smp_accept = (gcnt == 3'd0) && hold_v;
     assign advance    = (gcnt != 3'd0) || smp_accept;
     assign hold_pop   = !hold_v && !sx_empty;

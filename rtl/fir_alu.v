@@ -1,20 +1,23 @@
-// This block multiplies each sample group by its coefficients, accumulates the
-// products, and formats the result. The datapath uses a two-stage pipeline.
+// fir_alu.v
+// The P=8 two-stage ALU from Report 2, the baseline the 32-MAC replaced. Same
+// rounding and saturation as fir_alu_32mac; the adder tree is hard-wired for
+// P=8. Keep ACCW >= PW+6 so accumulating K groups cannot overflow.
 module fir_alu #(
     parameter integer P    = 8,
     parameter integer PW   = 20,
     parameter integer ACCW = 32
 )(
-    input  wire                     clk,
-    input  wire                     rstn,
-    input  wire                     start,
-    input  wire                     last,
-    input  wire signed [P*16-1:0]   xg,
-    input  wire signed [P*16-1:0]   cg,
-    output reg  signed [ACCW-1:0]   acc_o,
-    output reg  signed [15:0]       y,
-    output reg                      y_valid
+    input  wire clk,
+    input  wire rstn,
+    input  wire start,
+    input  wire last,
+    input  wire signed [P*16-1:0] xg,
+    input  wire signed [P*16-1:0] cg,
+    output reg  signed [ACCW-1:0] acc_o,
+    output reg  signed [15:0] y,
+    output reg y_valid
 );
+    // PSH is the round shift of the Q2.30 product, OSH the shift to Q7.9
     localparam integer PSH = 30 - (PW - 2);
     localparam integer OSH = (PW - 2) - 9;
     wire signed [PW-1:0] prodw [0:P-1];
@@ -26,6 +29,7 @@ module fir_alu #(
             wire signed [31:0] p30 = x_i * c_i;
             if (PSH > 0) begin : g_round
                 /* verilator lint_off UNUSEDSIGNAL */
+                // round half up: add half an LSB before the slice
                 wire signed [31:0] p30r = p30 + (32'sd1 <<< (PSH-1));
                 /* verilator lint_on UNUSEDSIGNAL */
                 assign prodw[gi] = p30r[PW+PSH-1 : PSH];
@@ -66,18 +70,18 @@ module fir_alu #(
     always @(posedge clk or negedge rstn) begin
         if (!rstn) begin
             acc_o   <= {ACCW{1'b0}};
-            y       <= 16'sd0;
+            y <= 16'sd0;
             y_valid <= 1'b0;
         end else begin
             y_valid <= 1'b0;
             if (last_s1) begin
-                y       <= y_sat;
+                y <= y_sat;
                 y_valid <= 1'b1;
                 acc_o   <= {ACCW{1'b0}};
             end else if (start_s1) begin
                 acc_o   <= sumx;
             end else begin
-                acc_o   <= acc_sum;
+                acc_o <= acc_sum;
             end
         end
     end

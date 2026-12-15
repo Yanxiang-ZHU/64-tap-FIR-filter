@@ -1,5 +1,8 @@
-// This testbench checks the ALU pipeline variants against an independent fixed-point
-// model. It verifies accumulator values, output timing, and saturation.
+/*
+tb_fir_alu_pipe -- latency-agnostic check of the ALU pipeline variants
+(fir_alu / fir_alu_pipe3 / fir_alu_pipe4, picked by USE_PIPE3/4 defines).
+Feeds a random stream and compares acc and y against an independent model.
+*/
 `timescale 1ns / 1ps
 module tb_fir_alu_pipe;
     parameter integer P    = 8;
@@ -70,7 +73,7 @@ module tb_fir_alu_pipe;
     reg signed [63:0] ref_acc [0:NMAX-1];
     reg signed [15:0] exp_y   [0:NMAX-1];
     integer n_exp;
-    integer y_head, y_seen;
+    integer y_seen;
     reg signed [63:0] acc_r, gsum, ysh;
     reg signed [15:0] y_ref;
     integer errors, g, p, idx, seed, ng;
@@ -103,6 +106,8 @@ module tb_fir_alu_pipe;
                 end else begin
                     rnd = $random(seed);
                     xv  = rnd[15:0];
+                    // 16'h8000 negates to itself in Q15; skip it so the stream
+                    // never hits that asymmetric overflow value.
                     if (xv == 16'sh8000) xv = 16'sh7fff;
                     rnd = $random(seed);
                     cv  = rnd[15:0];
@@ -128,7 +133,7 @@ module tb_fir_alu_pipe;
     endtask
     initial begin
         errors = 0; n_exp = 0; y_seen = 0;
-        acc_r = 0; seed = 32'h4823;
+        acc_r = 0; seed = 32'h4823; // fixed seed so a failure reproduces
         void'($value$plusargs("SEED=%d", seed));
         ng = 64*K;
         void'($value$plusargs("NG=%d", ng));
@@ -190,13 +195,8 @@ module tb_fir_alu_pipe;
             $display("FAIL output count: %0d pulses, %0d expected", y_seen, n_exp);
             errors = errors + 1;
         end
-        $display("========= fir_alu unit check  (LAT=%0d) =========", LAT);
-        $display(" P=%0d K=%0d PW=%0d (Q2.%0d) ACCW=%0d  LAT=%0d LAT_ACC=%0d",
-                 P, K, PW, PW-2, ACCW, LAT, lata);
-        $display(" stimulus    : %0s", real_stim ? "band-limited, low-pass coefs"
-                                                   : "full-scale white noise");
-        $display(" groups      : %0d", ng);
-        $display(" outputs     : %0d seen, %0d expected", y_seen, n_exp);
+        $display(" P=%0d K=%0d PW=%0d ACCW=%0d LAT=%0d LAT_ACC=%0d groups=%0d outputs=%0d/%0d",
+                 P, K, PW, ACCW, LAT, lata, ng, y_seen, n_exp);
         if (errors == 0) $display(" RESULT: PASS");
         else             $display(" RESULT: FAIL (%0d)", errors);
         $finish;

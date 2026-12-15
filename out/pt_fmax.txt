@@ -1,2 +1,0 @@
-closing_period_ns 0.40087890625
-fmax_mhz 2494.5

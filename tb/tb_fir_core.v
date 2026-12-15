@@ -1,5 +1,5 @@
-// This testbench compares the complete FIR core with the floating-point reference
-// model. It checks accuracy, clock phase variation, and optional input gaps.
+/* tb_fir_core.v -- runs the full 64-tap core (P=8, K=8) against the float golden.
+   +PHASE shifts the clk2 edge for the CDC hop, +SEED/+NTEST/+GAPS vary the stream. */
 `timescale 1ns / 1ps
 module tb_fir_core;
     integer dump_en;
@@ -23,6 +23,9 @@ module tb_fir_core;
         clk1 = 1'b0;
         forever #5.0 clk1 = ~clk1;
     end
+    // clk2 runs 8x clk1 so the 8 compute cycles fill one input period exactly.
+    // It only works because fir_core prefetches the next sample into a holding
+    // register while computing, so the FIFO's two-cycle CDC latency never eats a slot.
     initial begin
         clk2 = 1'b0;
         void'($value$plusargs("PHASE=%f", phase_off));
@@ -87,6 +90,8 @@ module tb_fir_core;
         reg [15:0] r;
         begin
             r = $random(seed);
+            // 0x8000 is -1.0 exactly; drop it so |x|<1 and the saturator stays
+            // out of reach in the random sweep.
             if (r == 16'h8000) r = 16'h7FFF;
             urand_q15 = r;
         end
@@ -107,6 +112,8 @@ module tb_fir_core;
         begin
             for (i = 0; i < ntest; i = i + 1) begin
                 @(negedge clk1);
+                // Idle *before* presenting the sample; deasserting din_valid after
+                // would withdraw a sample that was never delivered.
                 if (do_gaps && (($random(seed) & 32'h7) == 0)) begin
                     din_valid = 1'b0;
                     repeat (1 + ($random(seed) & 32'h3)) @(negedge clk1);
@@ -141,11 +148,8 @@ module tb_fir_core;
             end
             nrmse_avg = $sqrt(sumsq / ntest) / span * 100.0;
             nrmse_wc  = wc / span * 100.0;
-            $display("   outputs dut=%0d golden=%0d", nd, ng);
-            $display("   golden y range %.4f .. %.4f (span %.4f)", ymin, ymax, span);
-            $display("   NRMSE  average    %.4f %%", nrmse_avg);
-            $display("   NRMSE  worst case %.4f %%", nrmse_wc);
-            $display("   max abs error     %.6f (%.3f LSB of Q7.9)", wc, wc*512.0);
+            $display("   %0d outputs  NRMSE avg %.4f %% / worst %.4f %%  max err %.6f",
+                     nd, nrmse_avg, nrmse_wc, wc);
             if (nd != ng) begin
                 $display("   FAIL: output count mismatch");
                 errors = errors + 1;

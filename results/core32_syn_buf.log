@@ -1,0 +1,33 @@
+=== INSBUF=1: buffer inserted on every multi-fanout net
+=== yosys synthesis (32 multipliers, may take a few minutes)
+Warning: Replacing memory \xh with list of registers. See rtl/alt3/fir_win_r.v:52
+Warning: Replacing memory \mem with list of registers. See rtl/fir_sync.v:90
+   Number of wire bits:          83183
+   Number of cells:              78574
+   Chip area for module '\fir_core32': 116489.912000
+
+=== OpenSTA, clk1 = 10 ns, clk2 = 5 ns
+Startpoint: _135172_ (rising edge-triggered flip-flop clocked by clk1)
+Endpoint: _135110_ (rising edge-triggered flip-flop clocked by clk1)
+Path Group: clk1
+                              9.232   slack (MET)
+Startpoint: _135172_ (rising edge-triggered flip-flop clocked by clk1)
+Endpoint: _135111_ (rising edge-triggered flip-flop clocked by clk1)
+Path Group: clk1
+                              9.232   slack (MET)
+Startpoint: _135172_ (rising edge-triggered flip-flop clocked by clk1)
+Endpoint: _135112_ (rising edge-triggered flip-flop clocked by clk1)
+Path Group: clk1
+                              9.232   slack (MET)
+Startpoint: _135172_ (rising edge-triggered flip-flop clocked by clk1)
+Endpoint: _135113_ (rising edge-triggered flip-flop clocked by clk1)
+Path Group: clk1
+                              9.232   slack (MET)
+Startpoint: _135027_ (rising edge-triggered flip-flop clocked by clk2)
+Endpoint: _135046_ (rising edge-triggered flip-flop clocked by clk2)
+Path Group: clk2
+                              2.750   slack (MET)
+Startpoint: _135027_ (rising edge-triggered flip-flop clocked by clk2)
+Endpoint: _135047_ (rising edge-triggered flip-flop clocked by clk2)
+Path Group: clk2
+                              2.750   slack (MET)

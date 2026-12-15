@@ -1,5 +1,6 @@
-// This testbench checks FIFO fill, drain, ordering, and recovery after stalls. It
-// drives the write and read sides with different clock rates.
+/* tb_fir_sync.v -- unit test for the dual-clock FIFO (fir_sync). The core
+   regression can't catch a broken full flag (a gap-free stream never fills), so
+   these tests hit fill/drain, ordered streaming, and stall recovery directly. */
 `timescale 1ns / 1ps
 module tb_fir_sync;
     integer dump_en;
@@ -18,7 +19,7 @@ module tb_fir_sync;
     reg  [DW-1:0] wdata;
     wire [DW-1:0] rdata;
     wire empty, full;
-    // GATE: see tb_fir_win.v -- the netlist carries fixed parameters.
+    // +define+GATE: the synthesized netlist has DW/AW fixed, so skip the params.
 `ifdef GATE
     fir_sync dut (
 `else
@@ -153,7 +154,6 @@ module tb_fir_sync;
         end
         $display(" Test C: %0d words survived a 200-cycle stall then burst", nread);
         $display(" depth %0d, clkw 100 MHz, clkr 800 MHz", DEPTH);
-        $display(" gray full condition inverts the two MSBs");
         if (errors == 0) $display(" RESULT: PASS");
         else             $display(" RESULT: FAIL (%0d)", errors);
         $finish;

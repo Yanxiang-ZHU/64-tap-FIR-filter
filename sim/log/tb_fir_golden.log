@@ -1,3 +1,0 @@
-VCD info: dumpfile sim/dump_golden.vcd opened for output.
-SUCCESS
-tb/tb_fir_golden.v:226: $finish called at 2730000 (1ps)

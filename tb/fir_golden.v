@@ -1,5 +1,6 @@
-// This module models an N-tap FIR filter using floating-point values. It provides
-// expected output samples for comparison with the hardware.
+/* fir_golden.v -- float reference model of the FIR. Keeps coefficients and the
+   delay line in shortreal so its output is the "ideal" the fixed-point core must
+   track within tolerance. */
 `timescale 1ns / 1ps
 module fir_golden #(
     parameter integer N = 64
@@ -22,6 +23,7 @@ module fir_golden #(
     shortreal acc;
     always @(posedge clk2) begin
         if (cload) begin
+            // Q1.15 -> real: 2^-15 scales fixed-point values into [-1,1).
             coef[caddr] <= $itor(cin) * 3.0517578125e-05;
         end
     end

@@ -1,0 +1,18 @@
+=== win_r (fir_win_r, LAT=1)
+ samples 200, group reads checked 400
+ RESULT: PASS
+=== win_naive (fir_win_naive, LAT=0)
+ samples 200, group reads checked 400
+ RESULT: PASS
+=== win_banked (fir_win, LAT=0)
+ samples 200, group reads checked 400
+ RESULT: FAIL (10244)
+=== cmem_r (fir_cmem_r, LAT=1)
+ capacity 64 x 16b, transpose bank(i mod 32) entry(i div 32)
+ RESULT: PASS
+=== cmem_naive (fir_cmem_naive, LAT=0)
+ capacity 64 x 16b, transpose bank(i mod 32) entry(i div 32)
+ RESULT: PASS
+=== cmem_banked (fir_cmem, LAT=0)
+ capacity 64 x 16b, transpose bank(i mod 32) entry(i div 32)
+ RESULT: FAIL (126)

@@ -1,19 +1,24 @@
-// This block stores the sample window as a flat shift register and returns the
-// requested group. It provides a simple comparison with the banked implementation.
+// fir_win_naive.v
+// The window as a plain shift register: every accept moves all P*K samples.
+// Comparison piece for the banked fir_win. Note the module name: it is a
+// drop-in replacement, so never compile this together with fir_win.v.
 module fir_win #(
     parameter integer P = 8,
     parameter integer K = 8
 )(
-    input  wire                    clk,
-    input  wire                    rstn,
-    input  wire                    we,
-    input  wire signed [15:0]      din,
-    input  wire [2:0]              gidx,
-    output wire signed [P*16-1:0]  xg
+    input  wire clk,
+    input  wire rstn,
+    input  wire we,
+    input  wire signed [15:0] din,
+    input  wire [2:0] gidx,
+    output wire signed [P*16-1:0] xg
 );
-    localparam integer NW = P * K;
+    localparam integer NW = P*K;
     reg signed [15:0] xh [0:NW-1];
     integer i;
+    reg [P*16-1:0] xg_r;
+    integer p, idx;
+
     always @(posedge clk or negedge rstn) begin
         if (!rstn) begin
             for (i = 0; i < NW; i = i + 1) xh[i] <= 16'sd0;
@@ -22,8 +27,7 @@ module fir_win #(
             xh[0] <= din;
         end
     end
-    reg [P*16-1:0] xg_r;
-    integer p, idx;
+    
     always @(*) begin
         for (p = 0; p < P; p = p + 1) begin
             idx = p + P * gidx;
@@ -35,5 +39,7 @@ module fir_win #(
                 xg_r[p*16 +: 16] = xh[idx];
         end
     end
+
+    
     assign xg = xg_r;
 endmodule
